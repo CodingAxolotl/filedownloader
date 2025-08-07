@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Creator & Downloader</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for a cleaner look */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+    <div class="container bg-white p-8 rounded-xl shadow-lg w-full">
+        <h1 class="text-3xl font-bold text-center mb-6 text-gray-800">File Creator & Downloader</h1>
+        
+        <p class="text-center text-gray-600 mb-6">Enter your text, choose a file name and extension, then download!</p>
+
+        <!-- Textarea for file content -->
+        <div class="mb-4">
+            <label for="content-box" class="block text-gray-700 font-semibold mb-2">File Content:</label>
+            <textarea id="content-box" rows="10" class="w-full p-4 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition duration-200" placeholder="Type your text here..."></textarea>
+        </div>
+
+        <!-- File Name and Extension selectors -->
+        <div class="flex flex-col sm:flex-row gap-4 mb-6">
+            <div class="flex-1">
+                <label for="file-name" class="block text-gray-700 font-semibold mb-2">File Name:</label>
+                <input type="text" id="file-name" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition duration-200" placeholder="e.g., my_page">
+            </div>
+            <div class="flex-1">
+                <label for="file-extension" class="block text-gray-700 font-semibold mb-2">File Extension:</label>
+                <select id="file-extension" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition duration-200">
+                    <option value=".txt" selected>.txt (Text)</option>
+                    <option value=".html">.html (HTML)</option>
+                    <option value=".js">.js (JavaScript)</option>
+                    <option value=".css">.css (CSS)</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Download button -->
+        <button id="download-button" class="w-full bg-blue-600 text-white font-bold py-3 px-6 rounded-lg shadow-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition duration-200 transform hover:scale-105">
+            Download File
+        </button>
+    </div>
+
+    <script>
+        // Get references to all the elements we'll be using
+        const contentBox = document.getElementById('content-box');
+        const fileNameInput = document.getElementById('file-name');
+        const fileExtensionSelect = document.getElementById('file-extension');
+        const downloadButton = document.getElementById('download-button');
+
+        // Add an event listener to the download button
+        downloadButton.addEventListener('click', () => {
+            // Get the user's content and file details
+            const content = contentBox.value;
+            const fileName = fileNameInput.value.trim() || 'untitled';
+            const fileExtension = fileExtensionSelect.value;
+            const fullFileName = `${fileName}${fileExtension}`;
+
+            // Determine the MIME type based on the file extension
+            let mimeType = 'text/plain';
+            switch (fileExtension) {
+                case '.html':
+                    mimeType = 'text/html';
+                    break;
+                case '.js':
+                    mimeType = 'application/javascript';
+                    break;
+                case '.css':
+                    mimeType = 'text/css';
+                    break;
+                default:
+                    mimeType = 'text/plain';
+            }
+
+            // Create a Blob with the correct MIME type
+            const blob = new Blob([content], { type: mimeType });
+
+            // Create a link element, which we will use to trigger the download
+            const a = document.createElement('a');
+            
+            // Generate a URL for the blob. This URL can be used like a normal URL for a file.
+            const url = URL.createObjectURL(blob);
+            
+            // Set the href of the link to the blob URL
+            a.href = url;
+            
+            // Set the 'download' attribute to the desired file name. This tells the browser to download the file.
+            a.download = fullFileName;
+            
+            // We need to append the link to the document body to make it clickable
+            document.body.appendChild(a);
+            
+            // Programmatically click the link to start the download
+            a.click();
+            
+            // Clean up by removing the link from the document body
+            document.body.removeChild(a);
+            
+            // Revoke the object URL to free up memory
+            URL.revokeObjectURL(url);
+        });
+    </script>
+</body>
+</html>
